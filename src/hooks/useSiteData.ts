@@ -7,6 +7,7 @@ import { getOurReviews } from '@/services/ReviewsServices';
 import { getExpenses } from '@/services/ExpensesServices';
 import { getSuppliers } from '@/services/SuppliersServices';
 import { getProductCategories, getProducts } from '@/services/ProductsServices';
+import { getOffers } from '@/services/offersService';
 
 
 export const useGetUserData = () => {
@@ -88,5 +89,12 @@ export const useGetProducts = () => {
   return useQuery({
     queryKey: ['products'],
     queryFn: getProducts
+  });
+};
+
+export const useGetOffers = () => {
+  return useQuery({
+    queryKey: ['offers'],
+    queryFn: getOffers
   });
 };

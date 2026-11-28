@@ -1,6 +1,7 @@
 import api from "@/services/api";
 import axios from "axios";
 import { base64ToFile } from "./CoreServices";
+import { OfferProductsModel } from "./offersService";
 
 export interface ProductsCategoriesModel {
     id: string;
@@ -75,6 +76,7 @@ export interface ProductsModel {
         'image_url': string;
     }[]
     created_at: string;
+    product_offer_product: OfferProductsModel[];
 }
 
 export const getProducts = async (): Promise<ProductsModel[]> => {

@@ -1,11 +1,28 @@
 import api from "@/services/api";
 
 export type DashboardRange = "today" | "week" | "month" | "year";
+export type OfferStatus = "active" | "scheduled" | "expired";
 
 export interface KpiValue {
   value: number;
   previous: number;
   change_pct: number | null;
+}
+
+export interface DashboardOffer {
+  id: string;
+  offer_title: string;
+  offer_percentage: number;
+  starts_date: string;
+  ends_date: string | null;
+  status: OfferStatus;
+  days: number | null;
+  products: number;
+  orders: number;
+  units: number;
+  revenue: number;
+  max_usage: number;
+  usage_pct: number | null;
 }
 
 export interface DashboardModel {
@@ -18,10 +35,14 @@ export interface DashboardModel {
     avg_order_value: KpiValue;
     net_profit: KpiValue;
     new_customers: KpiValue;
+    items_sold: KpiValue;
+    cancel_rate: KpiValue;
     pending_orders: number;
   };
 
   revenue_vs_expenses: { label: string; revenue: number; expenses: number }[];
+
+  peak_hours: { hour: number; orders: number }[];
 
   orders_by_status: { status: string; count: number }[];
 
@@ -69,6 +90,23 @@ export interface DashboardModel {
     orders: number;
     revenue: number;
   }[];
+
+  customers: {
+    buyers: number;
+    returning: number;
+    new: number;
+    top: { id: string; first_name: string; last_name: string; orders: number; spent: number }[];
+  };
+
+  offers: {
+    active: number;
+    scheduled: number;
+    expiring_soon: number;
+    products_on_offer: number;
+    avg_discount: number;
+    period: { orders: number; units: number; revenue: number; revenue_share: number };
+    list: DashboardOffer[];
+  };
 
   reviews: {
     average: number;

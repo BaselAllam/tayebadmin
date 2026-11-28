@@ -1,19 +1,23 @@
-import { Eye, ImagePlus, Loader2, MessageSquare, Plus, Search, ShoppingCart, X } from "lucide-react";
+import { Eye, ImagePlus, Loader2, MessageSquare, Plus, Search, ShoppingCart, Tag, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DataTable, FormDialog, PageHeader, SelectField, StatusPill, SwitchField, TextAreaField, TextField, type Column } from "@/components/admin/kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
-import { useGetProducts, useGetProductsCategories } from "@/hooks/useSiteData";
+import { useGetOffers, useGetProducts, useGetProductsCategories } from "@/hooks/useSiteData";
 import { useSimpleToast } from "@/components/ui/toaster";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import ErrorMessage from "@/components/ErrorMsg";
 import { createProducts, createProductsImg, deleteProductsImg, updateProducts, type ProductsModel } from "@/services/ProductsServices";
 import { imgUrl } from "@/services/api";
+import { createProductOffer, OfferProductsModel, updateProductOffer } from "@/services/offersService";
 
 const LOW_STOCK = 5;
 const ALL = "all";
+
+const selectCls =
+  "h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const emptyProduct = {
   product_name: "",
@@ -31,11 +35,16 @@ const extractError = (e: any, fallback: string) => {
   return errors ? Object.values(errors).flat().join(", ") : e?.message || fallback;
 };
 
+const offerIdOf = (po: OfferProductsModel) => po.offer?.id ?? "";
+const offerTitleOf = (po: OfferProductsModel) =>
+  po.offer ? `${po.offer.offer_title} (${po.offer.offer_percentage}%)` : "—";
+
 export default function ProductsPage() {
   const { t } = useI18n();
   const { success, error } = useSimpleToast();
   const { data: products, isLoading, error: isError, refetch } = useGetProducts();
   const { data: categories } = useGetProductsCategories();
+  const { data: offers } = useGetOffers();
 
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState(ALL);
@@ -49,7 +58,15 @@ export default function ProductsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [deletingImgId, setDeletingImgId] = useState<string | null>(null);
 
+  const [newOfferId, setNewOfferId] = useState("");
+  const [offerBusy, setOfferBusy] = useState<string | null>(null); // product-offer id, or "new"
+
   const editingProduct = products?.find((p) => p.id === editingId);
+
+  const allOffers = offers ?? [];
+  const attached = editingProduct?.product_offer_product ?? [];
+  const attachedIds = new Set(attached.map(offerIdOf));
+  const availableOffers = allOffers.filter((o) => !attachedIds.has(o.id));
 
   const categoryOptions = useMemo(
     () =>
@@ -114,6 +131,28 @@ export default function ProductsPage() {
         ),
     },
     {
+      key: "offers",
+      header: t("nav.offers"),
+      cell: (p) =>
+        p.product_offer_product?.length ? (
+          <div className="flex max-w-[220px] flex-wrap gap-1">
+            {p.product_offer_product.map((po) => (
+              <span
+                key={po.id}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
+                  po.is_active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground line-through"
+                }`}
+              >
+                <Tag className="size-3" />
+                {offerTitleOf(po)}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
+    },
+    {
       key: "stats",
       header: t("products.stats"),
       cell: (p) => (
@@ -154,6 +193,7 @@ export default function ProductsPage() {
         const newId = res.data?.data?.id ?? res.data?.id;
         await refetch();
         if (newId) {
+          // stay in the dialog in edit mode so images + offers unlock
           setEditingId(newId);
           success(t("products.createdAddImages"));
         } else {
@@ -234,14 +274,59 @@ export default function ProductsPage() {
     }
   };
 
+  /* -------------------------------------------------------------- offers */
+
+  const handleAddOffer = async () => {
+    if (!editingId || !newOfferId) return;
+    setOfferBusy("new");
+    try {
+      const res = await createProductOffer({ product: editingId, offer: newOfferId });
+      if (res.status === 201 || res.status === 200) {
+        await refetch();
+        setNewOfferId("");
+        success(t("common.saved"));
+      }
+    } catch (e) {
+      error(extractError(e, t("someThingWentWrong")));
+    } finally {
+      setOfferBusy(null);
+    }
+  };
+
+  const handlePatchProductOffer = async (
+    po: OfferProductsModel,
+    patch: { offer?: string; is_active?: boolean },
+  ) => {
+    setOfferBusy(po.id);
+    try {
+      const formData = new FormData();
+      formData.append("id", po.id);
+      if (patch.offer !== undefined) formData.append("offer", patch.offer);
+      if (patch.is_active !== undefined) formData.append("is_active", String(patch.is_active));
+      const res = await updateProductOffer(formData);
+      if (res.status === 200) {
+        await refetch();
+        success(t("common.saved"));
+      }
+    } catch (e) {
+      error(extractError(e, t("someThingWentWrong")));
+    } finally {
+      setOfferBusy(null);
+    }
+  };
+
+  /* -------------------------------------------------------------- dialog */
+
   const openCreate = () => {
     setEditingId(null);
+    setNewOfferId("");
     setForm(emptyProduct);
     setOpen(true);
   };
 
   const openEdit = (p: ProductsModel) => {
     setEditingId(p.id);
+    setNewOfferId("");
     setForm({
       product_name: p.product_name ?? "",
       product_name_ar: p.product_name_ar ?? "",
@@ -367,6 +452,91 @@ export default function ProductsPage() {
                   {isUploading ? t("products.uploading") : t("products.addImages")}
                 </label>
               </div>
+            )}
+          </div>
+
+          {/* ---- offers: own endpoints, applied instantly ---- */}
+          <div className="space-y-3 border-t border-border pt-4 sm:col-span-2">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Tag className="size-4" />
+              {t("products.offers.title")}
+            </div>
+
+            {!editingId ? (
+              <p className="text-xs text-muted-foreground">{t("products.offers.saveFirst")}</p>
+            ) : (
+              <>
+                {attached.length === 0 && (
+                  <p className="text-xs text-muted-foreground">{t("products.offers.none")}</p>
+                )}
+
+                {attached.map((po) => {
+                  const currentId = offerIdOf(po);
+                  // own offer + any offer not used by another row of this product
+                  const options = allOffers.filter((o) => o.id === currentId || !attachedIds.has(o.id));
+                  return (
+                    <div key={po.id} className="flex items-center gap-3">
+                      <select
+                        aria-label={t("field.offer")}
+                        value={currentId}
+                        disabled={offerBusy === po.id}
+                        onChange={(e) =>
+                          e.target.value !== currentId && handlePatchProductOffer(po, { offer: e.target.value })
+                        }
+                        className={selectCls}
+                      >
+                        {!allOffers.some((o) => o.id === currentId) && (
+                          <option value={currentId}>{offerTitleOf(po)}</option>
+                        )}
+                        {options.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.offer_title} ({o.offer_percentage}%)
+                          </option>
+                        ))}
+                      </select>
+                      <label className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-primary"
+                          checked={po.is_active}
+                          disabled={offerBusy === po.id}
+                          onChange={(e) => handlePatchProductOffer(po, { is_active: e.target.checked })}
+                        />
+                        {t("products.offers.active")}
+                      </label>
+                    </div>
+                  );
+                })}
+
+                <div className="flex gap-2">
+                  <select
+                    aria-label={t("field.offer")}
+                    value={newOfferId}
+                    onChange={(e) => setNewOfferId(e.target.value)}
+                    disabled={availableOffers.length === 0}
+                    className={selectCls}
+                  >
+                    <option value="">
+                      {availableOffers.length === 0 ? t("products.offers.noneLeft") : t("products.offers.select")}
+                    </option>
+                    {availableOffers.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.offer_title} ({o.offer_percentage}%)
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="shrink-0 gap-1"
+                    disabled={!newOfferId || offerBusy === "new"}
+                    onClick={handleAddOffer}
+                  >
+                    <Plus className="size-4" />
+                    {t("products.offers.add")}
+                  </Button>
+                </div>
+              </>
             )}
           </div>
         </div>
