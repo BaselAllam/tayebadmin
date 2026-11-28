@@ -21,6 +21,7 @@ const emptyExpense = {
   expense_amount: "",
   notes: "",
   unit_type: "",
+  expensis_category: "",
   purchase_date: today(),
   purchased_by: "",
   supplier: '',
@@ -94,8 +95,22 @@ export default function ExpensesPage() {
     [expenses],
   );
 
+  const expensesCategoryOption = [
+    { value: 'Marketing', label: 'Marketing' },
+    { value: 'Row Material', label: 'Row Material' },
+    { value: 'Supplies', label: 'Supplies' },
+    { value: 'Equipment', label: 'Equipment' },
+    { value: 'Utilities', label: 'Utilities' },
+    { value: 'Packaging', label: 'Packaging' },
+    { value: 'Staff', label: 'Staff' },
+    { value: 'Maintenance', label: 'Maintenance' },
+    { value: 'Rent', label: 'Rent' },
+    { value: 'Other', label: 'Other' },
+  ];
+
   const columns: Column<ExpensesModel>[] = [
     { key: "item", header: t("field.item"), cell: (e) => <span className="font-medium">{e.item}</span> },
+    { key: "expense_category", header: t("field.expensesCategory"), cell: (e) => e.expensis_category },
     { key: "qty", header: t("field.qty"), cell: (e) => e.qty },
     { key: "amount", header: t("field.expenseAmount"), cell: (e) => Number(e.expense_amount).toLocaleString() },
     {
@@ -160,6 +175,7 @@ export default function ExpensesPage() {
     if (Number(form.expense_amount) !== Number(expense.expense_amount)) formData.append("expense_amount", String(Number(form.expense_amount) || 0));
     if (form.unit_type !== (expense.unit_type ?? "")) formData.append("unit_type", form.unit_type);
     if (form.notes !== (expense.notes ?? "")) formData.append("notes", form.notes);
+    if (form.expensis_category !== (expense.expensis_category ?? "")) formData.append("expensis_category", form.expensis_category);
     if (form.purchase_date !== expense.purchase_date?.slice(0, 10)) formData.append("purchase_date", form.purchase_date);
     if (form.supplier !== expense.supplier?.id) formData.append("supplier", form.supplier);
     if (form.purchased_by !== expense.purchased_by?.id) formData.append("purchased_by", form.purchased_by);
@@ -227,6 +243,7 @@ export default function ExpensesPage() {
               purchase_date: e.purchase_date?.slice(0, 10) ?? today(),
               purchased_by: e.purchased_by?.id ?? "",
               is_archived: e.is_archived,
+              expensis_category: e.expensis_category,
               supplier: e.supplier?.id ?? "",
               purchase_receipt: `${imgUrl}${e.purchase_receipt}` || null,
             });
@@ -249,6 +266,7 @@ export default function ExpensesPage() {
         <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
           <TextField label={t("field.item")} value={form.item} onChange={(v) => set({ item: v })} />
           <SelectField label={t("field.supplier")} value={form.supplier} onChange={(v) => set({ supplier: v })} options={suppliers?.map((s) => ({ label: s.supplier_name, value: s.id })) ?? []} />
+          <SelectField label={t("field.expensesCategory")} value={form.expensis_category} onChange={(v) => set({ expensis_category: v })} options={expensesCategoryOption} />
           <SelectField label={t("field.purchasedBy")} value={form.purchased_by} onChange={(v) => set({ purchased_by: v })} options={purchaserOptions} />
           <TextField label={t("field.qty")} type="number" value={form.qty} onChange={(v) => set({ qty: v })} />
           <TextField label={t("field.unitType")} value={form.unit_type} onChange={(v) => set({ unit_type: v })} />

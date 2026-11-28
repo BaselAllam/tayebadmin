@@ -475,6 +475,7 @@ const dict = {
     "order.status.out_for_delivery": "Out for delivery",
     "order.status.delivered": "Delivered",
     "order.status.cancelled": "Cancelled",
+    'field.expensesCategory': 'Expenses Category',
   },
   ar: {
     "app.name": "طيب",
@@ -948,6 +949,7 @@ const dict = {
     "order.status.out_for_delivery": "في الطريق",
     "order.status.delivered": "تم التوصيل",
     "order.status.cancelled": "ملغي",
+    'field.expensesCategory': 'نوع المصروف',
   },
 } satisfies Record<Lang, Record<string, string>>;
 

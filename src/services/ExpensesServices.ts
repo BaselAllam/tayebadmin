@@ -11,6 +11,7 @@ export interface ExpensesModel {
     unit_type: string;
     notes: string;
     purchase_date: string;
+    expensis_category: string;
     created_at: string;
     created_by: {
         'id': string,
@@ -60,11 +61,13 @@ export const createExpenses = async (formData: {
   purchase_date: string;
   purchased_by: string;
   is_archived: boolean;
+  expensis_category: string;
   purchase_receipt: File | string | null;
 }) => {
   const data = new FormData();
   data.append("supplier", formData.supplier);
   data.append("item", formData.item);
+  data.append("expensis_category", formData.expensis_category);
   data.append("qty", String(formData.qty));
   data.append("expense_amount", String(formData.expense_amount));
   data.append("unit_type", formData.unit_type);
