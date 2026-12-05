@@ -21,6 +21,7 @@ import SuppliersPage from "./routes/Suppliers";
 import ProductsPage from "./routes/Products";
 import OffersPage from "./routes/OffersPage";
 import OrdersPage from "./routes/Orders";
+import UserJourneysPage from "./routes/UserJourneysPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,6 +58,7 @@ const App = () => (
                 <Route path="/reviews" element={<ReviewsPage />} />
                 <Route path="/expenses" element={<ExpensesPage />} />
                 <Route path="/suppliers" element={<SuppliersPage />} />
+                <Route path="/user_journeys" element={<UserJourneysPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
               </Route>
               <Route path="*" element={<NotFoundComponent />} />

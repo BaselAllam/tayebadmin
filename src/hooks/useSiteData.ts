@@ -9,6 +9,7 @@ import { getSuppliers } from '@/services/SuppliersServices';
 import { getProductCategories, getProducts } from '@/services/ProductsServices';
 import { getOffers } from '@/services/offersService';
 import { getOrders } from '@/services/OrdersServices';
+import { getUserJourneys } from '@/services/UserJourneyService';
 
 
 export const useGetUserData = () => {
@@ -104,5 +105,12 @@ export const useGetOrders = () => {
   return useQuery({
     queryKey: ['orders'],
     queryFn: getOrders
+  });
+};
+
+export const useGetUserJourneys = (range: string) => {
+  return useQuery({
+    queryKey: ['user-journeys', range],
+    queryFn: () => getUserJourneys(range)
   });
 };

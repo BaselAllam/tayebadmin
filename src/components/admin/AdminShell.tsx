@@ -1,5 +1,5 @@
 import { NavLink, Link, useLocation, Outlet, matchPath } from "react-router-dom";
-import { LayoutDashboard, Layers, Languages, Menu, UserRound, Users, Star, DollarSign, Store, Percent, ShoppingCart } from "lucide-react";
+import { LayoutDashboard, Layers, Languages, Menu, UserRound, Users, Star, DollarSign, Store, Percent, ShoppingCart, LineChart } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -22,6 +22,7 @@ const mainNav: NavLeaf[] = [
   { to: "/reviews", labelKey: "nav.reviews", icon: <Star className="size-4" /> },
   { to: "/expenses", labelKey: "nav.expenses", icon: <DollarSign className="size-4" /> },
   { to: "/suppliers", labelKey: "nav.suppliers", icon: <Layers className="size-4" /> },
+  { to: "/user_journeys", labelKey: "nav.userJourneys", icon: <LineChart className="size-4" /> },
 ];
 
 const profileNav: NavLeaf = {
