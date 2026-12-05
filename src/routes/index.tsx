@@ -408,6 +408,41 @@ export default function DashboardPage() {
             />
           </div>
 
+
+          {/* Recent orders */}
+          <Card title={t("dashboard.recentOrders")}>
+            {data.recent_orders.length ? (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[34rem] text-sm">
+                  <thead>
+                    <tr className="text-xs text-muted-foreground">
+                      <th className="py-1.5 pe-3 text-start font-normal">{t("dashboard.order")}</th>
+                      <th className="py-1.5 pe-3 text-start font-normal">{t("field.user")}</th>
+                      <th className="py-1.5 pe-3 text-start font-normal">{t("field.area")}</th>
+                      <th className="py-1.5 pe-3 text-start font-normal">{t("dashboard.total")}</th>
+                      <th className="py-1.5 pe-3 text-start font-normal">{t("common.status")}</th>
+                      <th className="py-1.5 text-start font-normal">{t("field.createdAt")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.recent_orders.map((o) => (
+                      <tr key={o.id} className="border-t">
+                        <td className="py-2 pe-3 font-mono text-xs">#{o.id.slice(0, 6).toUpperCase()}</td>
+                        <td className="py-2 pe-3">{o.user?.first_name} {o.user?.last_name}</td>
+                        <td className="py-2 pe-3">{o.area?.area_name || "—"}</td>
+                        <td className="py-2 pe-3 tabular-nums">{fmt(o.total)}</td>
+                        <td className="py-2 pe-3"><StatusPill label={statusLabel(o.status)} tone={STATUS_TONE[normStatus(o.status)] ?? "neutral"} /></td>
+                        <td className="py-2 text-muted-foreground">{o.created_at?.slice(0, 10)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <Empty />
+            )}
+          </Card>
+
           {/* Revenue vs expenses */}
           <Card title={t("dashboard.revenueVsExpenses")}>
             <RevenueChart data={data.revenue_vs_expenses} />
@@ -510,40 +545,6 @@ export default function DashboardPage() {
               )}
             </Card>
           </div>
-
-          {/* Recent orders */}
-          <Card title={t("dashboard.recentOrders")}>
-            {data.recent_orders.length ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[34rem] text-sm">
-                  <thead>
-                    <tr className="text-xs text-muted-foreground">
-                      <th className="py-1.5 pe-3 text-start font-normal">{t("dashboard.order")}</th>
-                      <th className="py-1.5 pe-3 text-start font-normal">{t("field.user")}</th>
-                      <th className="py-1.5 pe-3 text-start font-normal">{t("field.area")}</th>
-                      <th className="py-1.5 pe-3 text-start font-normal">{t("dashboard.total")}</th>
-                      <th className="py-1.5 pe-3 text-start font-normal">{t("common.status")}</th>
-                      <th className="py-1.5 text-start font-normal">{t("field.createdAt")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.recent_orders.map((o) => (
-                      <tr key={o.id} className="border-t">
-                        <td className="py-2 pe-3 font-mono text-xs">#{o.id.slice(0, 6).toUpperCase()}</td>
-                        <td className="py-2 pe-3">{o.user?.first_name} {o.user?.last_name}</td>
-                        <td className="py-2 pe-3">{o.area?.area_name || "—"}</td>
-                        <td className="py-2 pe-3 tabular-nums">{fmt(o.total)}</td>
-                        <td className="py-2 pe-3"><StatusPill label={statusLabel(o.status)} tone={STATUS_TONE[normStatus(o.status)] ?? "neutral"} /></td>
-                        <td className="py-2 text-muted-foreground">{o.created_at?.slice(0, 10)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <Empty />
-            )}
-          </Card>
 
           <div className="grid gap-4 lg:grid-cols-3">
             {/* Customers */}

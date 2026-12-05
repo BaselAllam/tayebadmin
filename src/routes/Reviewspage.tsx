@@ -1,9 +1,9 @@
 import { Plus, Star } from "lucide-react";
 import { useMemo, useState } from "react";
-import { ArchivedPill, DataTable, FormDialog, PageHeader, SelectField, StatusPill, SwitchField, TextAreaField, TextField, type Column } from "@/components/admin/kit";
+import { ArchivedPill, DataTable, FormDialog, PageHeader, SelectField, StatusPill, SwitchField, TextAreaField, type Column } from "@/components/admin/kit";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { useGetAllUsers, useGetOurReviews } from "@/hooks/useSiteData";
+import { useGetAllUsers, useGetOrders, useGetOurReviews } from "@/hooks/useSiteData";
 import { useSimpleToast } from "@/components/ui/toaster";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import ErrorMessage from "@/components/ErrorMsg";
@@ -39,6 +39,7 @@ export default function ReviewsPage() {
   const { success, error } = useSimpleToast();
   const { data: reviews, isLoading, error: isError, refetch } = useGetOurReviews();
   const { data: users } = useGetAllUsers(); // only needed to pick the author when creating
+  const { data: orders, refetch: refetchOrders } = useGetOrders(); // to pick the order being reviewed
 
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -48,6 +49,21 @@ export default function ReviewsPage() {
 
   const editingReview = reviews?.find((r) => r.id === editingId);
   const shortId = (id?: string) => (id ? `#${id.slice(0, 8)}` : "—");
+
+  const statusLabel = (s: string) => {
+    const key = `order.status.${s}`;
+    const v = t(key as Parameters<typeof t>[0]);
+    return v === key ? s : v;
+  };
+
+  // orders of the selected user that don't have a review yet, newest first
+  const orderOptions = (orders ?? [])
+    .filter((o) => o.user?.id === form.user_id && !o.is_reviewed)
+    .sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))
+    .map((o) => ({
+      value: o.id,
+      label: `${shortId(o.id)} · ${o.created_at?.slice(0, 10)} · ${Number(o.total).toLocaleString()} · ${statusLabel(o.status)}`,
+    }));
 
   // newest first
   const rows = useMemo(
@@ -82,7 +98,7 @@ export default function ReviewsPage() {
       cell: (r) => (
         <div className="flex flex-col items-start gap-1">
           <span className="font-mono text-xs">{shortId(r.order?.id)}</span>
-          {r.order?.status && <StatusPill label={r.order.status} tone="neutral" />}
+          {r.order?.status && <StatusPill label={statusLabel(r.order.status)} tone="neutral" />}
         </div>
       ),
     },
@@ -102,12 +118,12 @@ export default function ReviewsPage() {
   ];
 
   const handleCreate = async () => {
-    if (!form.user_id || !form.order_id.trim()) return error(t("reviews.userOrderRequired"));
+    if (!form.user_id || !form.order_id) return error(t("reviews.userOrderRequired"));
     setIsCreateUpdateLoading(true);
     try {
       const res = await createOurReviews(form);
       if (res.status === 201) {
-        await refetch();
+        await Promise.all([refetch(), refetchOrders()]); // the order is now marked as reviewed
         success(t("common.saved"));
         setOpen(false);
       }
@@ -209,13 +225,23 @@ export default function ReviewsPage() {
               <SelectField
                 label={t("field.user")}
                 value={form.user_id}
-                onChange={(v) => set({ user_id: v })}
+                onChange={(v) => set({ user_id: v, order_id: "" })}
                 options={(users ?? []).map((u) => ({
                   value: u.id,
                   label: `${u.first_name} ${u.last_name} · ${u.phone}`,
                 }))}
               />
-              <TextField label={t("field.orderId")} value={form.order_id} onChange={(v) => set({ order_id: v })} />
+              <div className="space-y-1.5">
+                <SelectField
+                  label={t("field.order")}
+                  value={form.order_id}
+                  onChange={(v) => set({ order_id: v })}
+                  options={orderOptions}
+                />
+                {form.user_id && orderOptions.length === 0 && (
+                  <p className="text-xs text-amber-600">{t("reviews.noOrdersForUser")}</p>
+                )}
+              </div>
             </>
           )}
           {editingReview && (
@@ -233,7 +259,7 @@ export default function ReviewsPage() {
                 <p className="text-xs text-muted-foreground">{t("field.order")}</p>
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs">{shortId(editingReview.order?.id)}</span>
-                  {editingReview.order?.status && <StatusPill label={editingReview.order.status} tone="neutral" />}
+                  {editingReview.order?.status && <StatusPill label={statusLabel(editingReview.order.status)} tone="neutral" />}
                 </p>
                 <p className="text-xs text-muted-foreground">{editingReview.order?.created_at?.slice(0, 10)}</p>
               </div>

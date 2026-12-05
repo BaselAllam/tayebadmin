@@ -20,6 +20,7 @@ import ExpensesPage from "./routes/Expenses";
 import SuppliersPage from "./routes/Suppliers";
 import ProductsPage from "./routes/Products";
 import OffersPage from "./routes/OffersPage";
+import OrdersPage from "./routes/Orders";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -50,6 +51,7 @@ const App = () => (
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/products" element={<ProductsPage />} />
                 <Route path="/offers" element={<OffersPage />} />
+                <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/users" element={<UsersPage />} />
                 <Route path="/site-cores" element={<SiteCoresPage />} />
                 <Route path="/reviews" element={<ReviewsPage />} />
