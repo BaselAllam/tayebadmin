@@ -366,18 +366,12 @@ export default function DashboardPage() {
       <PageHeader
         title={t("dashboard.title")}
         subtitle={t("dashboard.subtitle")}
-        action={
-          <Button variant="outline" className="gap-2" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
-            {t("dashboard.refresh")}
-          </Button>
-        }
       />
 
-      <Tabs value={range} onValueChange={(v) => setRange(v as DashboardRange)}>
+      <Tabs value={range} onValueChange={(v) => setRange(v as DashboardRange)} className="mb-4">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 sm:w-fit">
           {RANGES.map((r) => (
-            <TabsTrigger key={r} value={r}>{t(`dashboard.range.${r}`)}</TabsTrigger>
+            <TabsTrigger key={r} value={r}>{t(`dashboard.range.${r}`)} </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>

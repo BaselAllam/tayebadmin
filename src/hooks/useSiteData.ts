@@ -52,8 +52,8 @@ export const useGetCities = () => {
 
 export const useGetDashboard = (range) => {
   return useQuery({
-    queryKey: ['dashboard'],
-    queryFn: () => getDashboard(range)
+    queryKey: ['dashboard', range],
+    queryFn: () => getDashboard(range),
   });
 };
 
