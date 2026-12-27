@@ -124,7 +124,7 @@ export const createProducts = async (formData: {
   data.append("product_description_ar", formData.product_description_ar);
   data.append("price", String(formData.price));
   data.append("stock_qty", String(formData.stock_qty));
-  data.append("category", formData.category);
+  data.append("category_id", formData.category);
 
   const response = await api.post("/admin_apis/products/products/", data, {
     headers: {

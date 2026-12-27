@@ -356,7 +356,7 @@ function CustomersCard({ customers }: { customers: DashboardModel["customers"] }
 
 export default function DashboardPage() {
   const { t } = useI18n();
-  const [range, setRange] = useState<DashboardRange>("week");
+  const [range, setRange] = useState<DashboardRange>("today");
   const { data, isLoading, error, refetch, isFetching } = useGetDashboard(range);
 
   const statusLabel = (s: string) => t(`order.status.${normStatus(s)}` as Parameters<typeof t>[0]);

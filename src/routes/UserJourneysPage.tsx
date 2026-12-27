@@ -110,7 +110,7 @@ function enrich(v: UserJourneyModel): Visit {
 export default function UserJourneysPage() {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
-  const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("7");
+  const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("today");
   const { data, isLoading, error, refetch } = useGetUserJourneys(range);
   const [hideBots, setHideBots] = useState(true);
 
